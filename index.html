@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Cassa Paninoteca Pro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <style>
+    :root {
+      --bg-color: #f8f9fa;
+      --card-bg: #ffffff;
+      --primary: #007bff;
+      --accent-food: #ff9800;
+      --accent-drink: #4caf50;
+      --danger: #dc3545;
+      --text: #333;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text);
+      margin: 0;
+      padding: 10px;
+      user-select: none;
+    }
+
+    h1 {
+      text-align: center;
+      color: #222;
+      font-size: 28px;
+      margin: 10px 0;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .item {
+      background: var(--card-bg);
+      padding: 15px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      border-bottom: 5px solid #ccc;
+      transition: transform 0.1s;
+    }
+
+    .item:active { transform: scale(0.95); }
+    
+    /* Colori distintivi */
+    .food { border-bottom-color: var(--accent-food); }
+    .drink { border-bottom-color: var(--accent-drink); }
+
+    .emoji { font-size: 45px; display: block; margin-bottom: 5px; }
+    .nome { font-weight: bold; font-size: 18px; display: block; }
+    .prezzo { color: #666; font-size: 16px; margin-bottom: 10px; }
+
+    .controlli {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #eee;
+      border-radius: 10px;
+      padding: 5px;
+    }
+
+    .controlli button {
+      width: 45px;
+      height: 45px;
+      font-size: 24px;
+      border: none;
+      border-radius: 8px;
+      background: white;
+      color: var(--text);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .btn-plus { color: #28a745 !important; }
+    .btn-minus { color: #dc3545 !important; }
+
+    .quantita { font-weight: bold; font-size: 22px; min-width: 30px; }
+
+    /* Sezione Totale e Resto */
+    .checkout-section {
+      max-width: 900px;
+      margin: 20px auto;
+      background: #333;
+      color: white;
+      padding: 20px;
+      border-radius: 20px;
+      text-align: center;
+    }
+
+    .totale { font-size: 32px; font-weight: bold; color: #ffeb3b; }
+    
+    .money-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .money-grid button {
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #444;
+      color: white;
+      font-size: 16px;
+      border: 1px solid #555;
+    }
+
+    input[type="number"] {
+      width: 80%;
+      padding: 15px;
+      font-size: 24px;
+      border-radius: 10px;
+      border: none;
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .resto-box { font-size: 24px; margin-top: 10px; color: #4caf50; }
+
+    .reset-btn {
+      background: var(--danger);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 10px;
+      font-size: 18px;
+      margin-top: 15px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Cassa Paninoteca 🥪</h1>
+
+<div class="container">
+  <div class="item food">
+    <span class="emoji">🥪</span>
+    <span class="nome">Panino</span>
+    <div class="prezzo">€3.50</div>
+    <div class="controlli">
+      <button class="btn-minus" onclick="rimuovi(3.5, 'panino')">−</button>
+      <span class="quantita" id="panino">0</span>
+      <button class="btn-plus" onclick="aggiungi(3.5, 'panino')">+</button>
+    </div>
+  </div>
+
+  <div class="item food">
+    <span class="emoji">🥩</span>
+    <span class="nome">Brasciola</span>
+    <div class="prezzo">€6.00</div>
+    <div class="controlli">
+      <button class="btn-minus" onclick="rimuovi(6, 'brasciola')">−</button>
+      <span class="quantita" id="brasciola">0</span>
+      <button class="btn-plus" onclick="aggiungi(6, 'brasciola')">+</button>
+    </div>
+  </div>
+
+  <div class="item food">
+    <span class="emoji">🥖</span>
+    <span class="nome">Filone</span>
+    <div class="prezzo">€8.00</div>
+    <div class="controlli">
+      <button class="btn-minus" onclick="rimuovi(8, 'filone')">−</button>
+      <span class="quantita" id="filone">0</span>
+      <button class="btn-plus" onclick="aggiungi(8, 'filone')">+</button>
+    </div>
+  </div>
+
+  <div class="item drink">
+    <span class="emoji">🥤</span>
+    <span class="nome">Bibita</span>
+    <div class="prezzo">€2.00</div>
+    <div class="controlli">
+      <button class="btn-minus" onclick="rimuovi(2, 'bibita')">−</button>
+      <span class="quantita" id="bibita">0</span>
+      <button class="btn-plus" onclick="aggiungi(2, 'bibita')">+</button>
+    </div>
+  </div>
+
+  <div class="item drink">
+    <span class="emoji">🍺</span>
+    <span class="nome">Birra</span>
+    <div class="prezzo">€2.50</div>
+    <div class="controlli">
+      <button class="btn-minus" onclick="rimuovi(2.5, 'birra')">−</button>
+      <span class="quantita" id="birra">0</span>
+      <button class="btn-plus" onclick="aggiungi(2.5, 'birra')">+</button>
+    </div>
+  </div>
+
+  <div class="item drink">
+    <span class="emoji">💧</span>
+    <span class="nome">Acqua</span>
+    <div class="prezzo">€1.00</div>
+    <div class="controlli">
+      <button class="btn-minus" onclick="rimuovi(1, 'acqua')">−</button>
+      <span class="quantita" id="acqua">0</span>
+      <button class="btn-plus" onclick="aggiungi(1, 'acqua')">+</button>
+    </div>
+  </div>
+</div>
+
+<div class="checkout-section">
+  <div class="totale">TOTALE: €<span id="totale">0.00</span></div>
+  
+  <div class="money-grid">
+    <button onclick="aggiungiContante(5)">5€</button>
+    <button onclick="aggiungiContante(10)">10€</button>
+    <button onclick="aggiungiContante(20)">20€</button>
+    <button onclick="aggiungiContante(50)">50€</button>
+  </div>
+
+  <input type="number" id="contante" placeholder="Contante ricevuto" oninput="calcolaResto()">
+  
+  <div class="resto-box">RESTO: €<span id="resto">0.00</span></div>
+  
+  <button class="reset-btn" onclick="resetOrdine()">NUOVO ORDINE (Reset)</button>
+</div>
+
+<script>
+  let totale = 0;
+  const conteggi = { panino: 0, brasciola: 0, filone: 0, bibita: 0, birra: 0, acqua: 0 };
+
+  function aggiornaTotale() {
+    document.getElementById("totale").textContent = totale.toFixed(2);
+    calcolaResto();
+  }
+
+  function aggiungi(prezzo, tipo) {
+    conteggi[tipo]++;
+    totale += prezzo;
+    document.getElementById(tipo).textContent = conteggi[tipo];
+    aggiornaTotale();
+  }
+
+  function rimuovi(prezzo, tipo) {
+    if (conteggi[tipo] > 0) {
+      conteggi[tipo]--;
+      totale -= prezzo;
+      document.getElementById(tipo).textContent = conteggi[tipo];
+      aggiornaTotale();
+    }
+  }
+
+  function calcolaResto() {
+    const contante = parseFloat(document.getElementById("contante").value);
+    const resto = contante - totale;
+    document.getElementById("resto").textContent = (isNaN(resto) || resto < 0) ? "0.00" : resto.toFixed(2);
+  }
+
+  function aggiungiContante(valore) {
+    const input = document.getElementById("contante");
+    let attuale = parseFloat(input.value) || 0;
+    input.value = (attuale + valore).toFixed(2);
+    calcolaResto();
+  }
+
+  function resetOrdine() {
+    if(confirm("Vuoi azzerare l'ordine attuale?")) {
+      totale = 0;
+      for (let tipo in conteggi) {
+        conteggi[tipo] = 0;
+        document.getElementById(tipo).textContent = "0";
+      }
+      document.getElementById("totale").textContent = "0.00";
+      document.getElementById("contante").value = "";
+      document.getElementById("resto").textContent = "0.00";
+    }
+  }
+</script>
+
+</body>
+</html>
